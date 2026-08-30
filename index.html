@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cek Nilai Siswa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1:#0f172a;
+    --bg-2:#1e293b;
+    --accent:#6366f1;
+    --accent-2:#8b5cf6;
+    --accent-glow: rgba(99,102,241,0.35);
+    --card-bg: rgba(255,255,255,0.06);
+    --card-border: rgba(255,255,255,0.12);
+    --text-main:#f1f5f9;
+    --text-sub:#94a3b8;
+    --success:#22c55e;
+    --danger:#ef4444;
+    --radius:16px;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Inter', sans-serif;
+    color:var(--text-main);
+    background:
+      radial-gradient(circle at 15% 20%, var(--accent-glow), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(139,92,246,0.25), transparent 45%),
+      linear-gradient(160deg, var(--bg-1), var(--bg-2));
+    background-attachment: fixed;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding: 40px 16px 80px;
+  }
+
+  header{
+    text-align:center;
+    margin-bottom: 32px;
+  }
+
+  header h1{
+    font-family:'Poppins', sans-serif;
+    font-weight:700;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    margin:0 0 8px;
+    background: linear-gradient(90deg, #a5b4fc, #f0abfc);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+
+  header p{
+    color: var(--text-sub);
+    margin:0;
+    font-size:0.95rem;
+  }
+
+  .card{
+    width:100%;
+    max-width: 560px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    margin-bottom: 24px;
+  }
+
+  .field{
+    margin-bottom:18px;
+  }
+
+  .field label{
+    display:block;
+    font-size:0.82rem;
+    font-weight:600;
+    color: var(--text-sub);
+    margin-bottom:8px;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+  }
+
+  select, button, input[type="text"]{
+    width:100%;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    font-size: 0.95rem;
+    font-family:'Inter', sans-serif;
+    outline:none;
+  }
+
+  input[type="text"]{
+    background: rgba(15,23,42,0.6);
+    color: var(--text-main);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+
+  input[type="text"]::placeholder{
+    color: rgba(148,163,184,0.6);
+    text-transform:none;
+    letter-spacing:normal;
+  }
+
+  input[type="text"]:hover, input[type="text"]:focus{
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  input[type="text"].invalid{
+    border-color: var(--danger);
+  }
+
+  .hint{
+    font-size: 0.76rem;
+    color: var(--text-sub);
+    margin-top: 6px;
+  }
+
+  .hint.invalid{
+    color: #f87171;
+  }
+
+  select{
+    background: rgba(15,23,42,0.6);
+    color: var(--text-main);
+    appearance:none;
+    -webkit-appearance:none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1l6 6 6-6' stroke='%2394a3b8' stroke-width='2' fill='none' fill-rule='evenodd'/></svg>");
+    background-repeat:no-repeat;
+    background-position: right 16px center;
+    cursor:pointer;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+
+  select:hover, select:focus{
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  select:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+  }
+
+  button{
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    color:#fff;
+    font-weight:600;
+    border:none;
+    cursor:pointer;
+    letter-spacing:0.02em;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+    box-shadow: 0 10px 25px var(--accent-glow);
+  }
+
+  button:hover:not(:disabled){
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px var(--accent-glow);
+  }
+
+  button:disabled{
+    opacity:0.6;
+    cursor:not-allowed;
+    transform:none;
+  }
+
+  .spinner{
+    width:16px; height:16px;
+    border:2px solid rgba(255,255,255,0.4);
+    border-top-color:#fff;
+    border-radius:50%;
+    animation: spin .7s linear infinite;
+    display:none;
+  }
+
+  .spinner.show{ display:inline-block; }
+
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  #message{
+    width:100%;
+    max-width: 900px;
+    text-align:center;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size:0.9rem;
+    margin-bottom: 20px;
+    display:none;
+  }
+
+  #message.error{
+    display:block;
+    background: rgba(239,68,68,0.12);
+    border:1px solid rgba(239,68,68,0.35);
+    color:#fca5a5;
+  }
+
+  #message.info{
+    display:block;
+    background: rgba(99,102,241,0.12);
+    border:1px solid rgba(99,102,241,0.35);
+    color:#c7d2fe;
+  }
+
+  .results-wrap{
+    width:100%;
+    max-width: 900px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-radius: var(--radius);
+    overflow:hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    display:none;
+  }
+
+  .results-header{
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--card-border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .results-header h2{
+    font-family:'Poppins', sans-serif;
+    font-size:1.05rem;
+    margin:0;
+  }
+
+  .results-header span{
+    font-size:0.82rem;
+    color: var(--text-sub);
+  }
+
+  table{
+    width:100%;
+    border-collapse: collapse;
+  }
+
+  thead th{
+    text-align:left;
+    font-size:0.72rem;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color: var(--text-sub);
+    padding: 12px 20px;
+    background: rgba(255,255,255,0.03);
+    white-space:nowrap;
+  }
+
+  tbody td{
+    padding: 14px 20px;
+    font-size:0.9rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  tbody tr{
+    transition: background .15s ease;
+  }
+
+  tbody tr:hover{
+    background: rgba(255,255,255,0.04);
+  }
+
+  .nilai-badge{
+    display:inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight:600;
+    font-size:0.85rem;
+  }
+
+  .nilai-tinggi{ background: rgba(34,197,94,0.15); color:#4ade80; }
+  .nilai-sedang{ background: rgba(234,179,8,0.15); color:#facc15; }
+  .nilai-rendah{ background: rgba(239,68,68,0.15); color:#f87171; }
+
+  .print-btn{
+    width:auto;
+    padding: 9px 18px;
+    font-size:0.82rem;
+    background: rgba(255,255,255,0.08);
+    border:1px solid var(--card-border);
+    color: var(--text-main);
+    box-shadow:none;
+    white-space:nowrap;
+  }
+
+  .print-btn:hover:not(:disabled){
+    background: rgba(255,255,255,0.14);
+    transform: translateY(-1px);
+    box-shadow:none;
+  }
+
+  .results-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .print-only{
+    display:none;
+  }
+
+  .table-scroll{
+    overflow-x:auto;
+  }
+
+  .empty-state{
+    padding: 40px 20px;
+    text-align:center;
+    color: var(--text-sub);
+    font-size:0.9rem;
+  }
+
+  footer{
+    margin-top: 40px;
+    color: var(--text-sub);
+    font-size:0.78rem;
+    text-align:center;
+  }
+
+  @media (max-width: 480px){
+    .card{ padding:20px; }
+    thead th, tbody td{ padding: 10px 12px; font-size:0.82rem; }
+  }
+
+  /* ===== Modal Pengaturan Cetak ===== */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background: rgba(2,6,23,0.72);
+    backdrop-filter: blur(4px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding: 20px;
+    z-index: 1000;
+  }
+
+  .modal-overlay.show{
+    display:flex;
+  }
+
+  .modal-box{
+    width:100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y:auto;
+    background: linear-gradient(160deg, var(--bg-2), var(--bg-1));
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 26px;
+    box-shadow: 0 25px 70px rgba(0,0,0,0.5);
+  }
+
+  .modal-box h3{
+    font-family:'Poppins', sans-serif;
+    font-size: 1.05rem;
+    margin: 0 0 4px;
+  }
+
+  .modal-box .modal-desc{
+    color: var(--text-sub);
+    font-size: 0.82rem;
+    margin: 0 0 18px;
+  }
+
+  .modal-section{
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 16px 16px 4px;
+    margin-bottom: 18px;
+    background: rgba(255,255,255,0.03);
+  }
+
+  .modal-section h4{
+    font-family:'Poppins', sans-serif;
+    font-size: 0.88rem;
+    margin: 0 0 14px;
+    color: #c7d2fe;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .modal-section h4 .badge-num{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:20px; height:20px;
+    border-radius:50%;
+    background: var(--accent);
+    color:#fff;
+    font-size:0.7rem;
+    font-weight:700;
+  }
+
+  .field-row{
+    display:flex;
+    gap:12px;
+  }
+
+  .field-row .field{
+    flex:1;
+  }
+
+  .logo-upload{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:18px;
+  }
+
+  .logo-preview{
+    width:64px;
+    height:64px;
+    border-radius:12px;
+    border: 1px dashed rgba(255,255,255,0.25);
+    background: rgba(15,23,42,0.6);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+
+  .logo-preview img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+  }
+
+  .logo-preview .placeholder-icon{
+    font-size:1.4rem;
+    opacity:0.4;
+  }
+
+  .file-input-wrap{
+    flex:1;
+  }
+
+  .file-input-wrap input[type="file"]{
+    width:100%;
+    font-size:0.8rem;
+    color: var(--text-sub);
+  }
+
+  .modal-actions{
+    display:flex;
+    gap:10px;
+    margin-top: 4px;
+  }
+
+  .modal-actions button{
+    flex:1;
+  }
+
+  .btn-secondary{
+    background: rgba(255,255,255,0.08) !important;
+    box-shadow:none !important;
+    color: var(--text-main);
+  }
+
+  .field-note{
+    font-size: 0.72rem;
+    color: var(--text-sub);
+    margin: -12px 0 16px;
+  }
+
+  @media print{
+    @page{
+      size: A4;
+      margin: 10mm 12mm;
+    }
+
+    *{
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body{
+      background: #fff !important;
+      color: #0f172a;
+      padding: 0;
+      margin: 0;
+      display:block;
+      font-size: 11px;
+      line-height: 1.25;
+    }
+
+    header, .card, #message, footer, .results-actions, .modal-overlay{
+      display:none !important;
+    }
+
+    .print-only{
+      display:block;
+    }
+
+    #printOnlyHeader{
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid #0f172a;
+    }
+
+    .letterhead-row{
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+
+    .print-logo{
+      width:56px;
+      height:56px;
+      object-fit:contain;
+      flex-shrink:0;
+    }
+
+    .letterhead-info h1{
+      font-family:'Poppins', sans-serif;
+      font-size: 1.05rem;
+      margin:0;
+      color:#0f172a;
+    }
+
+    .letterhead-info p{
+      font-size: 0.75rem;
+      color:#475569;
+      margin: 2px 0 0;
+    }
+
+    .letterhead-sub{
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      margin-top:8px;
+      font-size: 0.78rem;
+      color:#0f172a;
+    }
+
+    .letterhead-sub strong{
+      font-family:'Poppins', sans-serif;
+    }
+
+    #printOnlySubtitle{
+      font-size: 0.72rem;
+      color:#475569;
+    }
+
+    .signature-block{
+      margin-top: 26px;
+      display:flex;
+      justify-content:flex-end;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .signature-block .sig-inner{
+      width: 260px;
+      text-align:center;
+      font-size: 0.78rem;
+      color:#0f172a;
+    }
+
+    .signature-block .sig-place{
+      text-align:left;
+      margin: 0 0 4px;
+    }
+
+    .signature-block .sig-title{
+      margin: 0 0 55px;
+    }
+
+    .signature-block .sig-name{
+      margin:0;
+      font-weight:700;
+      text-decoration: underline;
+    }
+
+    .signature-block .sig-nip{
+      margin: 2px 0 0;
+    }
+
+    .results-wrap{
+      display:block !important;
+      width:100%;
+      max-width:none;
+      background:#fff;
+      border:none;
+      box-shadow:none;
+      backdrop-filter:none;
+      -webkit-backdrop-filter:none;
+      border-radius:0;
+    }
+
+    .results-header{
+      display:none !important;
+    }
+
+    table{
+      width:100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+    }
+
+    thead{
+      display: table-header-group;
+    }
+
+    tr{
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    thead th{
+      background:#f1f5f9 !important;
+      color:#0f172a;
+      font-size: 9.5px;
+      font-weight:700;
+      padding: 4px 6px;
+      border-bottom: 1.5px solid #0f172a;
+      border-top: none;
+      white-space:nowrap;
+    }
+
+    tbody td{
+      color:#0f172a;
+      padding: 3px 6px;
+      border-top: 0.5px solid #e2e8f0;
+      line-height: 1.2;
+    }
+
+    tbody tr:nth-child(even){
+      background: #f8fafc !important;
+    }
+
+    tbody tr:hover{
+      background:transparent;
+    }
+
+    .nilai-badge{
+      padding: 1px 6px;
+      font-weight:600;
+      font-size: 10px;
+      border-radius: 4px;
+    }
+
+    .nilai-tinggi{ background:#dcfce7 !important; color:#166534 !important; }
+    .nilai-sedang{ background:#fef9c3 !important; color:#854d0e !important; }
+    .nilai-rendah{ background:#fee2e2 !important; color:#991b1b !important; }
+
+    .table-scroll{
+      overflow: visible;
+    }
+  }
+</style>
+<script>
+  (function loadXLSXLibrary(){
+    var sources = [
+      'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+      'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js',
+      'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'
+    ];
+    var index = 0;
+
+    function tryLoad(){
+      if (index >= sources.length){
+        console.error('Gagal memuat library XLSX dari semua sumber CDN.');
+        return;
+      }
+      var script = document.createElement('script');
+      script.src = sources[index];
+      script.onload = function(){
+        window.XLSX_READY = true;
+      };
+      script.onerror = function(){
+        index++;
+        tryLoad();
+      };
+      document.head.appendChild(script);
+    }
+
+    tryLoad();
+  })();
+</script>
+</head>
+<body>
+
+  <header>
+    <h1>🎓 Cek Nilai Siswa</h1>
+    <p>Pilih kelas dan mata pelajaran untuk melihat hasil nilai</p>
+  </header>
+
+  <div class="card">
+    <div class="field">
+      <label for="kelasInput">Kelas</label>
+      <input
+        type="text"
+        id="kelasInput"
+        placeholder="Contoh: 7A, 8C, 9J"
+        autocomplete="off"
+        maxlength="3"
+      />
+      <div class="hint" id="kelasHint">Ketik kelas 7A–7J, 8A–8J, atau 9A–9J</div>
+    </div>
+
+    <div class="field">
+      <label for="mapelSelect">Mata Pelajaran (opsional)</label>
+      <select id="mapelSelect" disabled>
+        <option value="">Semua Mata Pelajaran</option>
+      </select>
+    </div>
+
+    <button id="cariBtn" disabled>
+      <span class="spinner" id="spinner"></span>
+      <span id="btnLabel">Cari Nilai</span>
+    </button>
+  </div>
+
+  <div id="message"></div>
+
+  <div class="results-wrap" id="resultsWrap">
+    <div class="print-only" id="printOnlyHeader">
+      <div class="letterhead-row">
+        <img id="printLogo" class="print-logo" alt="Logo Sekolah" style="display:none;">
+        <div class="letterhead-info">
+          <h1 id="printSchoolName">Nama Sekolah</h1>
+          <p id="printSchoolAddress"></p>
+        </div>
+      </div>
+      <div class="letterhead-sub">
+        <strong>Hasil Nilai Siswa</strong>
+        <span id="printOnlySubtitle"></span>
+      </div>
+    </div>
+    <div class="results-header">
+      <div>
+        <h2 id="resultsTitle">Hasil</h2>
+        <span id="resultsCount"></span>
+      </div>
+      <div class="results-actions">
+        <button id="downloadBtn" class="print-btn" type="button">
+          ⬇️ Download Excel
+        </button>
+        <button id="printBtn" class="print-btn" type="button">
+          🖨️ Cetak
+        </button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama</th>
+            <th>Kelas</th>
+            <th>Sekolah</th>
+            <th>Kode Mapel</th>
+            <th>Mata Pelajaran</th>
+            <th>Nilai</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="print-only signature-block" id="signatureBlock">
+      <div class="sig-inner">
+        <p class="sig-place" id="sigPlace"></p>
+        <p class="sig-title" id="sigTitle">Kepala Sekolah</p>
+        <p class="sig-name" id="sigName"></p>
+        <p class="sig-nip" id="sigNip"></p>
+      </div>
+    </div>
+  </div>
+
+  <footer>Dibuat dengan Google Apps Script &amp; GitHub Pages</footer>
+
+  <!-- ===== Modal Pengaturan Cetak ===== -->
+  <div class="modal-overlay" id="printModalOverlay">
+    <div class="modal-box">
+      <h3>🖨️ Pengaturan Cetak</h3>
+      <p class="modal-desc">Lengkapi data berikut sebelum mencetak. Data akan diingat untuk pencetakan berikutnya.</p>
+
+      <div class="modal-section">
+        <h4><span class="badge-num">1</span> Data Sekolah (Halaman Pertama)</h4>
+
+        <div class="field">
+          <label for="inputSchoolName">Nama Sekolah</label>
+          <input type="text" id="inputSchoolName" placeholder="Contoh: SMP NEGERI 1 BANDUNG" autocomplete="off" style="text-transform:uppercase;">
+        </div>
+
+        <div class="field">
+          <label for="inputSchoolAddress">Alamat Sekolah</label>
+          <input type="text" id="inputSchoolAddress" placeholder="Jl. Contoh No. 1, Bandung" autocomplete="off">
+        </div>
+
+        <div class="logo-upload">
+          <div class="logo-preview" id="logoPreviewBox">
+            <span class="placeholder-icon">🏫</span>
+            <img id="logoPreviewImg" style="display:none;">
+          </div>
+          <div class="file-input-wrap">
+            <label for="inputSchoolLogo">Logo Sekolah</label>
+            <input type="file" id="inputSchoolLogo" accept="image/*">
+            <div class="field-note" style="margin:6px 0 0;">Format gambar (PNG/JPG), disarankan latar transparan.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h4><span class="badge-num">2</span> Titimangsa (Halaman Terakhir)</h4>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="inputSigPlace">Tempat</label>
+            <input type="text" id="inputSigPlace" placeholder="Bandung" autocomplete="off" style="text-transform:uppercase;">
+          </div>
+          <div class="field">
+            <label for="inputSigDate">Tanggal</label>
+            <input type="date" id="inputSigDate">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inputSigTitle">Jabatan Penanda Tangan</label>
+          <input type="text" id="inputSigTitle" placeholder="Kepala Sekolah" autocomplete="off">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="inputSigName">Nama Penanda Tangan</label>
+            <input type="text" id="inputSigName" placeholder="Nama Lengkap" autocomplete="off" style="text-transform:uppercase;">
+          </div>
+          <div class="field">
+            <label for="inputSigNip">NIP (opsional)</label>
+            <input type="text" id="inputSigNip" placeholder="NIP. ..." autocomplete="off">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="printModalCancel">Batal</button>
+        <button type="button" id="printModalConfirm">🖨️ Cetak Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // =========================================================
+  // GANTI DENGAN URL WEB APP APPS SCRIPT KAMU
+  // Contoh: https://script.google.com/macros/s/AKfycb.../exec
+  // =========================================================
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxnzx0cKUDZa7nTURpSugghjtNTNocO6P_uAyGgg6Dn1eEyzFjyGR_sBfbbQftLmkdn/exec';
+
+  const kelasInput    = document.getElementById('kelasInput');
+  const kelasHint     = document.getElementById('kelasHint');
+  const mapelSelect   = document.getElementById('mapelSelect');
+  const cariBtn       = document.getElementById('cariBtn');
+  const spinner       = document.getElementById('spinner');
+  const btnLabel      = document.getElementById('btnLabel');
+  const messageBox    = document.getElementById('message');
+  const resultsWrap   = document.getElementById('resultsWrap');
+  const resultsBody   = document.getElementById('resultsBody');
+  const resultsTitle  = document.getElementById('resultsTitle');
+  const resultsCount  = document.getElementById('resultsCount');
+  const printBtn      = document.getElementById('printBtn');
+  const downloadBtn   = document.getElementById('downloadBtn');
+  const printOnlySubtitle = document.getElementById('printOnlySubtitle');
+
+  let lastResult = { kelas: '', mapel: '', rows: [] };
+
+  const KELAS_PATTERN = /^[789][A-J]$/i;
+
+  function isValidKelas(value){
+    return KELAS_PATTERN.test(value.trim());
+  }
+
+  function showMessage(text, type){
+    messageBox.textContent = text;
+    messageBox.className = type; // 'error' or 'info'
+  }
+
+  function clearMessage(){
+    messageBox.textContent = '';
+    messageBox.className = '';
+  }
+
+  function setLoading(isLoading){
+    cariBtn.disabled = isLoading;
+    spinner.classList.toggle('show', isLoading);
+    btnLabel.textContent = isLoading ? 'Mencari...' : 'Cari Nilai';
+  }
+
+  async function apiGet(params){
+    const url = new URL(API_URL);
+    Object.keys(params).forEach(function(key){
+      if (params[key]) url.searchParams.set(key, params[key]);
+    });
+    const res = await fetch(url.toString());
+    if (!res.ok) throw new Error('Gagal menghubungi server (status ' + res.status + ')');
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || 'Terjadi kesalahan.');
+    return json.data;
+  }
+
+  async function loadMapelList(kelas){
+    mapelSelect.disabled = true;
+    mapelSelect.innerHTML = '<option value="">Memuat mata pelajaran...</option>';
+    cariBtn.disabled = true;
+
+    try{
+      const data = await apiGet({ action: 'getMapelList', kelas: kelas });
+      mapelSelect.innerHTML = '<option value="">Semua Mata Pelajaran</option>';
+      (data || []).forEach(function(mapel){
+        const opt = document.createElement('option');
+        opt.value = mapel;
+        opt.textContent = mapel;
+        mapelSelect.appendChild(opt);
+      });
+      mapelSelect.disabled = false;
+      cariBtn.disabled = false;
+    } catch(err){
+      mapelSelect.innerHTML = '<option value="">Semua Mata Pelajaran</option>';
+      mapelSelect.disabled = false;
+      cariBtn.disabled = false;
+      showMessage('Gagal memuat mata pelajaran: ' + err.message, 'error');
+    }
+  }
+
+  function nilaiBadgeClass(nilai){
+    const n = parseFloat(nilai);
+    if (isNaN(n)) return '';
+    if (n >= 75) return 'nilai-tinggi';
+    if (n >= 60) return 'nilai-sedang';
+    return 'nilai-rendah';
+  }
+
+  function renderResults(kelas, mapel, rows){
+    resultsBody.innerHTML = '';
+    lastResult = { kelas: kelas, mapel: mapel, rows: rows || [] };
+
+    if (!rows || rows.length === 0){
+      resultsWrap.style.display = 'block';
+      resultsTitle.textContent = 'Kelas ' + kelas + (mapel ? ' • ' + mapel : '');
+      resultsCount.textContent = '';
+      printOnlySubtitle.textContent = 'Kelas ' + kelas + (mapel ? ' • Mata Pelajaran: ' + mapel : '') + ' — Tidak ada data';
+      resultsBody.innerHTML = '<tr><td colspan="6"><div class="empty-state">Tidak ada data ditemukan.</div></td></tr>';
+      return;
+    }
+
+    rows.forEach(function(row){
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + escapeHtml(row.nama) + '</td>' +
+        '<td>' + escapeHtml(row.kelas) + '</td>' +
+        '<td>' + escapeHtml(row.sekolah) + '</td>' +
+        '<td>' + escapeHtml(row.kodeMapel) + '</td>' +
+        '<td>' + escapeHtml(row.mataPelajaran) + '</td>' +
+        '<td><span class="nilai-badge ' + nilaiBadgeClass(row.nilai) + '">' + escapeHtml(row.nilai) + '</span></td>';
+      resultsBody.appendChild(tr);
+    });
+
+    resultsWrap.style.display = 'block';
+    resultsTitle.textContent = 'Kelas ' + kelas + (mapel ? ' • ' + mapel : '');
+    resultsCount.textContent = rows.length + ' data ditemukan';
+    printOnlySubtitle.textContent = 'Kelas ' + kelas + (mapel ? ' • Mata Pelajaran: ' + mapel : '') + ' — ' + rows.length + ' siswa';
+  }
+
+  function escapeHtml(str){
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  kelasInput.addEventListener('input', function(){
+    kelasInput.value = kelasInput.value.toUpperCase();
+    clearMessage();
+    resultsWrap.style.display = 'none';
+
+    const kelas = kelasInput.value.trim();
+
+    if (!kelas){
+      kelasInput.classList.remove('invalid');
+      kelasHint.textContent = 'Ketik kelas 7A–7J, 8A–8J, atau 9A–9J';
+      kelasHint.classList.remove('invalid');
+      mapelSelect.disabled = true;
+      mapelSelect.innerHTML = '<option value="">Semua Mata Pelajaran</option>';
+      cariBtn.disabled = true;
+      return;
+    }
+
+    if (!isValidKelas(kelas)){
+      kelasInput.classList.add('invalid');
+      kelasHint.textContent = 'Format tidak valid. Contoh yang benar: 7A, 8C, 9J';
+      kelasHint.classList.add('invalid');
+      mapelSelect.disabled = true;
+      mapelSelect.innerHTML = '<option value="">Semua Mata Pelajaran</option>';
+      cariBtn.disabled = true;
+      return;
+    }
+
+    kelasInput.classList.remove('invalid');
+    kelasHint.textContent = 'Kelas valid ✓';
+    kelasHint.classList.remove('invalid');
+    loadMapelList(kelas);
+  });
+
+  cariBtn.addEventListener('click', async function(){
+    clearMessage();
+    resultsWrap.style.display = 'none';
+
+    const kelas = kelasInput.value.trim();
+    const mapel = mapelSelect.value;
+
+    if (!kelas || !isValidKelas(kelas)){
+      showMessage('Silakan ketik kelas yang valid (contoh: 7A, 8C, 9J).', 'error');
+      return;
+    }
+
+    setLoading(true);
+    try{
+      const data = await apiGet({ action: 'getData', kelas: kelas, mapel: mapel });
+      renderResults(kelas, mapel, data);
+    } catch(err){
+      showMessage('Gagal mengambil data: ' + err.message, 'error');
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  // ===== Pengaturan Cetak (Data Sekolah + Titimangsa) =====
+  const PRINT_SETTINGS_KEY = 'cekNilaiPrintSettings';
+
+  const printModalOverlay   = document.getElementById('printModalOverlay');
+  const inputSchoolName     = document.getElementById('inputSchoolName');
+  const inputSchoolAddress  = document.getElementById('inputSchoolAddress');
+  const inputSchoolLogo     = document.getElementById('inputSchoolLogo');
+  const logoPreviewImg      = document.getElementById('logoPreviewImg');
+  const logoPreviewBox      = document.getElementById('logoPreviewBox');
+  const inputSigPlace       = document.getElementById('inputSigPlace');
+  const inputSigDate        = document.getElementById('inputSigDate');
+  const inputSigTitle       = document.getElementById('inputSigTitle');
+  const inputSigName        = document.getElementById('inputSigName');
+  const inputSigNip         = document.getElementById('inputSigNip');
+  const printModalCancel    = document.getElementById('printModalCancel');
+  const printModalConfirm   = document.getElementById('printModalConfirm');
+
+  const printLogo          = document.getElementById('printLogo');
+  const printSchoolName    = document.getElementById('printSchoolName');
+  const printSchoolAddress = document.getElementById('printSchoolAddress');
+  const sigPlace           = document.getElementById('sigPlace');
+  const sigTitle           = document.getElementById('sigTitle');
+  const sigName            = document.getElementById('sigName');
+  const sigNip             = document.getElementById('sigNip');
+
+  let currentLogoDataUrl = '';
+
+  function formatTanggalIndonesia(dateStr){
+    if (!dateStr) return '';
+    const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const parts = dateStr.split('-');
+    if (parts.length !== 3) return dateStr;
+    const y = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10) - 1;
+    const d = parseInt(parts[2], 10);
+    if (isNaN(y) || isNaN(m) || isNaN(d) || !bulan[m]) return dateStr;
+    return d + ' ' + bulan[m] + ' ' + y;
+  }
+
+  function loadPrintSettings(){
+    let saved = null;
+    try{
+      saved = JSON.parse(localStorage.getItem(PRINT_SETTINGS_KEY) || 'null');
+    } catch(e){ saved = null; }
+
+    inputSchoolName.value    = ((saved && saved.schoolName) || '').toUpperCase();
+    inputSchoolAddress.value = (saved && saved.schoolAddress) || '';
+    inputSigPlace.value      = ((saved && saved.sigPlace) || '').toUpperCase();
+    inputSigTitle.value      = (saved && saved.sigTitle) || 'Kepala Sekolah';
+    inputSigName.value       = ((saved && saved.sigName) || '').toUpperCase();
+    inputSigNip.value        = (saved && saved.sigNip) || '';
+    inputSigDate.value       = (saved && saved.sigDate) || new Date().toISOString().slice(0,10);
+
+    currentLogoDataUrl = (saved && saved.logoDataUrl) || '';
+    if (currentLogoDataUrl){
+      logoPreviewImg.src = currentLogoDataUrl;
+      logoPreviewImg.style.display = 'block';
+      logoPreviewBox.querySelector('.placeholder-icon').style.display = 'none';
+    } else {
+      logoPreviewImg.style.display = 'none';
+      logoPreviewBox.querySelector('.placeholder-icon').style.display = 'block';
+    }
+  }
+
+  function savePrintSettings(settings){
+    try{
+      localStorage.setItem(PRINT_SETTINGS_KEY, JSON.stringify(settings));
+    } catch(e){ /* abaikan jika storage penuh/diblokir */ }
+  }
+
+  function openPrintModal(){
+    loadPrintSettings();
+    printModalOverlay.classList.add('show');
+  }
+
+  function closePrintModal(){
+    printModalOverlay.classList.remove('show');
+  }
+
+  inputSchoolLogo.addEventListener('change', function(){
+    const file = inputSchoolLogo.files && inputSchoolLogo.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e){
+      currentLogoDataUrl = e.target.result;
+      logoPreviewImg.src = currentLogoDataUrl;
+      logoPreviewImg.style.display = 'block';
+      logoPreviewBox.querySelector('.placeholder-icon').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function forceUppercase(inputEl){
+    inputEl.addEventListener('input', function(){
+      const pos = inputEl.selectionStart;
+      inputEl.value = inputEl.value.toUpperCase();
+      if (pos !== null) inputEl.setSelectionRange(pos, pos);
+    });
+  }
+
+  [inputSchoolName, inputSigName, inputSigPlace].forEach(forceUppercase);
+
+  printModalCancel.addEventListener('click', closePrintModal);
+
+  printModalOverlay.addEventListener('click', function(e){
+    if (e.target === printModalOverlay) closePrintModal();
+  });
+
+  printModalConfirm.addEventListener('click', function(){
+    const settings = {
+      schoolName: inputSchoolName.value.trim().toUpperCase(),
+      schoolAddress: inputSchoolAddress.value.trim(),
+      logoDataUrl: currentLogoDataUrl,
+      sigPlace: inputSigPlace.value.trim().toUpperCase(),
+      sigDate: inputSigDate.value,
+      sigTitle: inputSigTitle.value.trim(),
+      sigName: inputSigName.value.trim().toUpperCase(),
+      sigNip: inputSigNip.value.trim()
+    };
+    savePrintSettings(settings);
+
+    // Terapkan ke halaman pertama (letterhead)
+    printSchoolName.textContent = settings.schoolName || 'Nama Sekolah';
+    printSchoolAddress.textContent = settings.schoolAddress || '';
+    if (settings.logoDataUrl){
+      printLogo.src = settings.logoDataUrl;
+      printLogo.style.display = 'block';
+    } else {
+      printLogo.style.display = 'none';
+    }
+
+    // Terapkan ke halaman terakhir (titimangsa / tanda tangan)
+    const tanggalFormatted = formatTanggalIndonesia(settings.sigDate);
+    sigPlace.textContent = (settings.sigPlace ? settings.sigPlace + ', ' : '') + tanggalFormatted;
+    sigTitle.textContent = settings.sigTitle || 'Kepala Sekolah';
+    sigName.textContent = settings.sigName || '';
+    sigNip.textContent = settings.sigNip ? 'NIP. ' + settings.sigNip : '';
+
+    closePrintModal();
+    setTimeout(function(){ window.print(); }, 150);
+  });
+
+  printBtn.addEventListener('click', function(){
+    if (!lastResult.rows || lastResult.rows.length === 0){
+      showMessage('Tidak ada data untuk dicetak.', 'error');
+      return;
+    }
+    openPrintModal();
+  });
+
+  downloadBtn.addEventListener('click', function(){
+    if (!lastResult.rows || lastResult.rows.length === 0){
+      showMessage('Tidak ada data untuk didownload.', 'error');
+      return;
+    }
+
+    if (typeof XLSX === 'undefined'){
+      showMessage('Library Excel belum siap, mencoba lagi...', 'info');
+      // beri waktu 1.5 detik untuk library selesai load (mis. dari fallback CDN),
+      // lalu coba ulang otomatis satu kali.
+      setTimeout(function(){
+        if (typeof XLSX === 'undefined'){
+          showMessage('Gagal memuat library Excel. Coba refresh halaman lalu ulangi.', 'error');
+          return;
+        }
+        clearMessage();
+        generateExcelFile();
+      }, 1500);
+      return;
+    }
+
+    generateExcelFile();
+  });
+
+  function generateExcelFile(){
+    const headerRow = ['Nama', 'Kelas', 'Sekolah', 'Kode Mapel', 'Mata Pelajaran', 'Nilai'];
+    const dataRows = lastResult.rows.map(function(row){
+      return [
+        row.nama,
+        row.kelas,
+        row.sekolah,
+        row.kodeMapel,
+        row.mataPelajaran,
+        row.nilai
+      ];
+    });
+
+    const worksheetData = [headerRow].concat(dataRows);
+    const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+
+    // Lebar kolom otomatis biar rapi
+    worksheet['!cols'] = [
+      { wch: 28 }, // Nama
+      { wch: 10 }, // Kelas
+      { wch: 24 }, // Sekolah
+      { wch: 12 }, // Kode Mapel
+      { wch: 20 }, // Mata Pelajaran
+      { wch: 10 }  // Nilai
+    ];
+
+    const workbook = XLSX.utils.book_new();
+    const sheetName = 'Kelas ' + lastResult.kelas;
+    XLSX.utils.book_append_sheet(workbook, worksheet, sheetName.substring(0, 31));
+
+    const fileNameParts = ['Nilai', lastResult.kelas];
+    if (lastResult.mapel) fileNameParts.push(lastResult.mapel);
+    const fileName = fileNameParts.join('_').replace(/\s+/g, '_') + '.xlsx';
+
+    try{
+      XLSX.writeFile(workbook, fileName);
+    } catch(err){
+      showMessage('Gagal membuat file Excel: ' + err.message, 'error');
+    }
+  }
+</script>
+
+</body>
+</html>
