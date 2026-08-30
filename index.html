@@ -5,18 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cek Nilai Siswa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg-1:#0f172a;
-    --bg-2:#1e293b;
-    --accent:#6366f1;
-    --accent-2:#8b5cf6;
-    --accent-glow: rgba(99,102,241,0.35);
-    --card-bg: rgba(255,255,255,0.06);
-    --card-border: rgba(255,255,255,0.12);
-    --text-main:#f1f5f9;
-    --text-sub:#94a3b8;
+    --bg-1:#0a0906;
+    --bg-2:#1c1712;
+    --accent:#c9a227;
+    --accent-2:#f2d485;
+    --accent-glow: rgba(201,162,39,0.28);
+    --gold: #d4af37;
+    --gold-bright: #f5dd9c;
+    --gold-deep: #8a6a1f;
+    --card-bg: rgba(212,175,55,0.05);
+    --card-border: rgba(212,175,55,0.28);
+    --text-main:#f4ecd8;
+    --text-sub:#b3a582;
     --success:#22c55e;
     --danger:#ef4444;
     --radius:16px;
@@ -30,8 +33,8 @@
     font-family:'Inter', sans-serif;
     color:var(--text-main);
     background:
-      radial-gradient(circle at 15% 20%, var(--accent-glow), transparent 40%),
-      radial-gradient(circle at 85% 80%, rgba(139,92,246,0.25), transparent 45%),
+      radial-gradient(circle at 15% 10%, var(--accent-glow), transparent 42%),
+      radial-gradient(circle at 88% 78%, rgba(212,175,55,0.14), transparent 45%),
       linear-gradient(160deg, var(--bg-1), var(--bg-2));
     background-attachment: fixed;
     display:flex;
@@ -45,24 +48,67 @@
     margin-bottom: 32px;
   }
 
+  header .eyebrow{
+    display:inline-block;
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size: 0.85rem;
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    color: var(--gold-bright);
+    margin-bottom: 10px;
+  }
+
   header h1{
-    font-family:'Poppins', sans-serif;
-    font-weight:700;
-    font-size: clamp(1.6rem, 4vw, 2.4rem);
-    margin:0 0 8px;
-    background: linear-gradient(90deg, #a5b4fc, #f0abfc);
+    font-family:'Playfair Display', serif;
+    font-weight:600;
+    font-style:italic;
+    font-size: clamp(1.8rem, 4.4vw, 2.7rem);
+    margin:0 0 14px;
+    background: linear-gradient(100deg, #f5dd9c 0%, #d4af37 35%, #fff6da 55%, #b8892f 75%, #f5dd9c 100%);
     -webkit-background-clip:text;
     background-clip:text;
     color:transparent;
+  }
+
+  header .divider{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin: 0 0 14px;
+  }
+
+  header .divider::before,
+  header .divider::after{
+    content:'';
+    height:1px;
+    width:64px;
+    background: linear-gradient(90deg, transparent, var(--gold));
+  }
+
+  header .divider::after{
+    background: linear-gradient(90deg, var(--gold), transparent);
+  }
+
+  header .divider span{
+    width:7px;
+    height:7px;
+    background: var(--gold);
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px var(--accent-glow);
   }
 
   header p{
     color: var(--text-sub);
     margin:0;
     font-size:0.95rem;
+    font-family:'Cormorant Garamond', serif;
+    letter-spacing:0.02em;
   }
 
   .card{
+    position:relative;
     width:100%;
     max-width: 560px;
     background: var(--card-bg);
@@ -71,8 +117,21 @@
     -webkit-backdrop-filter: blur(18px);
     border-radius: var(--radius);
     padding: 28px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(245,221,156,0.08);
     margin-bottom: 24px;
+  }
+
+  .card::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    border-radius: var(--radius);
+    padding:1px;
+    background: linear-gradient(135deg, rgba(245,221,156,0.55), rgba(212,175,55,0) 30%, rgba(212,175,55,0) 70%, rgba(245,221,156,0.35));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events:none;
   }
 
   .field{
@@ -81,11 +140,11 @@
 
   .field label{
     display:block;
-    font-size:0.82rem;
+    font-size:0.78rem;
     font-weight:600;
-    color: var(--text-sub);
+    color: var(--gold-bright);
     margin-bottom:8px;
-    letter-spacing:0.02em;
+    letter-spacing:0.12em;
     text-transform:uppercase;
   }
 
@@ -100,7 +159,7 @@
   }
 
   input[type="text"]{
-    background: rgba(15,23,42,0.6);
+    background: rgba(10,9,6,0.55);
     color: var(--text-main);
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -108,13 +167,13 @@
   }
 
   input[type="text"]::placeholder{
-    color: rgba(148,163,184,0.6);
+    color: rgba(179,165,130,0.55);
     text-transform:none;
     letter-spacing:normal;
   }
 
   input[type="text"]:hover, input[type="text"]:focus{
-    border-color: var(--accent);
+    border-color: var(--gold);
     box-shadow: 0 0 0 3px var(--accent-glow);
   }
 
@@ -133,11 +192,11 @@
   }
 
   select{
-    background: rgba(15,23,42,0.6);
+    background: rgba(10,9,6,0.55);
     color: var(--text-main);
     appearance:none;
     -webkit-appearance:none;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1l6 6 6-6' stroke='%2394a3b8' stroke-width='2' fill='none' fill-rule='evenodd'/></svg>");
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1l6 6 6-6' stroke='%23d4af37' stroke-width='2' fill='none' fill-rule='evenodd'/></svg>");
     background-repeat:no-repeat;
     background-position: right 16px center;
     cursor:pointer;
@@ -145,7 +204,7 @@
   }
 
   select:hover, select:focus{
-    border-color: var(--accent);
+    border-color: var(--gold);
     box-shadow: 0 0 0 3px var(--accent-glow);
   }
 
@@ -155,12 +214,13 @@
   }
 
   button{
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    color:#fff;
-    font-weight:600;
+    background: linear-gradient(100deg, #b8892f, var(--gold) 35%, var(--gold-bright) 55%, var(--gold) 75%, #b8892f);
+    color:#1c1712;
+    font-weight:700;
+    font-family:'Inter', sans-serif;
     border:none;
     cursor:pointer;
-    letter-spacing:0.02em;
+    letter-spacing:0.04em;
     display:flex;
     align-items:center;
     justify-content:center;
@@ -171,7 +231,7 @@
 
   button:hover:not(:disabled){
     transform: translateY(-2px);
-    box-shadow: 0 14px 30px var(--accent-glow);
+    box-shadow: 0 14px 32px rgba(212,175,55,0.45);
   }
 
   button:disabled{
@@ -182,8 +242,8 @@
 
   .spinner{
     width:16px; height:16px;
-    border:2px solid rgba(255,255,255,0.4);
-    border-top-color:#fff;
+    border:2px solid rgba(28,23,18,0.35);
+    border-top-color:#1c1712;
     border-radius:50%;
     animation: spin .7s linear infinite;
     display:none;
@@ -213,9 +273,9 @@
 
   #message.info{
     display:block;
-    background: rgba(99,102,241,0.12);
-    border:1px solid rgba(99,102,241,0.35);
-    color:#c7d2fe;
+    background: rgba(212,175,55,0.1);
+    border:1px solid rgba(212,175,55,0.35);
+    color:#f5dd9c;
   }
 
   .results-wrap{
@@ -227,13 +287,14 @@
     -webkit-backdrop-filter: blur(18px);
     border-radius: var(--radius);
     overflow:hidden;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(245,221,156,0.08);
     display:none;
   }
 
   .results-header{
     padding: 18px 24px;
     border-bottom: 1px solid var(--card-border);
+    background: linear-gradient(90deg, rgba(212,175,55,0.06), transparent 60%);
     display:flex;
     justify-content:space-between;
     align-items:center;
@@ -242,9 +303,12 @@
   }
 
   .results-header h2{
-    font-family:'Poppins', sans-serif;
-    font-size:1.05rem;
+    font-family:'Playfair Display', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:1.15rem;
     margin:0;
+    color: var(--gold-bright);
   }
 
   .results-header span{
@@ -261,17 +325,18 @@
     text-align:left;
     font-size:0.72rem;
     text-transform:uppercase;
-    letter-spacing:0.05em;
-    color: var(--text-sub);
+    letter-spacing:0.1em;
+    color: var(--gold-bright);
     padding: 12px 20px;
-    background: rgba(255,255,255,0.03);
+    background: rgba(212,175,55,0.06);
+    border-bottom: 1px solid rgba(212,175,55,0.3);
     white-space:nowrap;
   }
 
   tbody td{
     padding: 14px 20px;
     font-size:0.9rem;
-    border-top: 1px solid rgba(255,255,255,0.06);
+    border-top: 1px solid rgba(212,175,55,0.1);
   }
 
   tbody tr{
@@ -279,7 +344,7 @@
   }
 
   tbody tr:hover{
-    background: rgba(255,255,255,0.04);
+    background: rgba(212,175,55,0.06);
   }
 
   .nilai-badge{
@@ -288,25 +353,26 @@
     border-radius: 999px;
     font-weight:600;
     font-size:0.85rem;
+    border: 1px solid transparent;
   }
 
-  .nilai-tinggi{ background: rgba(34,197,94,0.15); color:#4ade80; }
-  .nilai-sedang{ background: rgba(234,179,8,0.15); color:#facc15; }
-  .nilai-rendah{ background: rgba(239,68,68,0.15); color:#f87171; }
+  .nilai-tinggi{ background: rgba(34,197,94,0.12); color:#4ade80; border-color: rgba(34,197,94,0.3); }
+  .nilai-sedang{ background: rgba(212,175,55,0.14); color:#f5dd9c; border-color: rgba(212,175,55,0.4); }
+  .nilai-rendah{ background: rgba(239,68,68,0.12); color:#f87171; border-color: rgba(239,68,68,0.3); }
 
   .print-btn{
     width:auto;
     padding: 9px 18px;
     font-size:0.82rem;
-    background: rgba(255,255,255,0.08);
+    background: rgba(212,175,55,0.08);
     border:1px solid var(--card-border);
-    color: var(--text-main);
+    color: var(--gold-bright);
     box-shadow:none;
     white-space:nowrap;
   }
 
   .print-btn:hover:not(:disabled){
-    background: rgba(255,255,255,0.14);
+    background: rgba(212,175,55,0.16);
     transform: translateY(-1px);
     box-shadow:none;
   }
@@ -335,7 +401,10 @@
   footer{
     margin-top: 40px;
     color: var(--text-sub);
-    font-size:0.78rem;
+    font-size:0.8rem;
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    letter-spacing:0.03em;
     text-align:center;
   }
 
@@ -370,12 +439,15 @@
     border: 1px solid var(--card-border);
     border-radius: var(--radius);
     padding: 26px;
-    box-shadow: 0 25px 70px rgba(0,0,0,0.5);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.6), inset 0 1px 0 rgba(245,221,156,0.08);
   }
 
   .modal-box h3{
-    font-family:'Poppins', sans-serif;
-    font-size: 1.05rem;
+    font-family:'Playfair Display', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size: 1.15rem;
+    color: var(--gold-bright);
     margin: 0 0 4px;
   }
 
@@ -394,10 +466,10 @@
   }
 
   .modal-section h4{
-    font-family:'Poppins', sans-serif;
-    font-size: 0.88rem;
+    font-family:'Playfair Display', serif;
+    font-size: 0.92rem;
     margin: 0 0 14px;
-    color: #c7d2fe;
+    color: var(--gold-bright);
     display:flex;
     align-items:center;
     gap:8px;
@@ -409,10 +481,11 @@
     justify-content:center;
     width:20px; height:20px;
     border-radius:50%;
-    background: var(--accent);
-    color:#fff;
+    background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+    color:#1c1712;
     font-size:0.7rem;
     font-weight:700;
+    font-family:'Inter', sans-serif;
   }
 
   .field-row{
@@ -519,7 +592,7 @@
     #printOnlyHeader{
       margin-bottom: 10px;
       padding-bottom: 8px;
-      border-bottom: 1.5px solid #0f172a;
+      border-bottom: 2px solid #a67c27;
     }
 
     .letterhead-row{
@@ -536,8 +609,9 @@
     }
 
     .letterhead-info h1{
-      font-family:'Poppins', sans-serif;
-      font-size: 1.05rem;
+      font-family:'Playfair Display', serif;
+      font-weight:700;
+      font-size: 1.1rem;
       margin:0;
       color:#0f172a;
     }
@@ -558,7 +632,7 @@
     }
 
     .letterhead-sub strong{
-      font-family:'Poppins', sans-serif;
+      font-family:'Playfair Display', serif;
     }
 
     #printOnlySubtitle{
@@ -632,12 +706,12 @@
     }
 
     thead th{
-      background:#f1f5f9 !important;
-      color:#0f172a;
+      background:#faf6ea !important;
+      color:#3a2f10;
       font-size: 9.5px;
       font-weight:700;
       padding: 4px 6px;
-      border-bottom: 1.5px solid #0f172a;
+      border-bottom: 1.5px solid #a67c27;
       border-top: none;
       white-space:nowrap;
     }
@@ -706,7 +780,9 @@
 <body>
 
   <header>
-    <h1>🎓 Cek Nilai Siswa</h1>
+    <span class="eyebrow">Portal Akademik</span>
+    <h1>Cek Nilai Siswa</h1>
+    <div class="divider"><span></span></div>
     <p>Pilih kelas dan mata pelajaran untuk melihat hasil nilai</p>
   </header>
 
