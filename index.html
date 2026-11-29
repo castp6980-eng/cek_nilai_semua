@@ -809,6 +809,19 @@
   @keyframes logoFloat{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
   @keyframes logoGlow{ 0%,100%{filter:drop-shadow(0 0 1px #fff3bf) drop-shadow(0 0 2px #d4af37) drop-shadow(0 0 3px #b8892f) drop-shadow(0 0 12px rgba(212,175,55,.4)) drop-shadow(0 8px 14px rgba(0,0,0,.5))} 50%{filter:drop-shadow(0 0 1px #fff3bf) drop-shadow(0 0 2px #f5dd9c) drop-shadow(0 0 3px #d4af37) drop-shadow(0 0 24px rgba(245,221,156,.8)) drop-shadow(0 8px 14px rgba(0,0,0,.5))} }
   @media (prefers-reduced-motion: reduce){ .logo-gold, .logo-gold::after{ animation:none; } }
+
+  /* ===== Kartu: Siswa Belum Mengerjakan ===== */
+  .belum-wrap{width:100%;max-width:900px;margin-top:24px;background:var(--card-bg);border:1px solid var(--card-border);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:var(--radius);overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(245,221,156,.08);display:none}
+  .belum-wrap .analysis{padding-bottom:20px}
+  .belum-wrap .results-header h2{color:#fca5a5}
+  .belum-wrap .belum-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:600;font-size:.8rem;
+    background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+  .belum-wrap .ok-pill{background:rgba(34,197,94,.12);color:#4ade80;border-color:rgba(34,197,94,.3)}
+  .belum-check{display:flex;gap:8px;align-items:flex-start;font-size:.8rem;color:var(--text-sub);margin:0 0 14px}
+  .belum-check input{width:auto;margin-top:3px}
+  @media print{ .belum-wrap{display:none !important} }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
@@ -938,6 +951,31 @@
         <p class="sig-name" id="sigName"></p>
         <p class="sig-nip" id="sigNip"></p>
       </div>
+    </div>
+  </div>
+
+  <!-- ===== Kartu: Siswa Belum Mengerjakan Tes ===== -->
+  <div class="belum-wrap" id="belumWrap">
+    <div class="results-header">
+      <div>
+        <h2>Siswa Belum Mengerjakan Tes</h2>
+        <span id="belumCount"></span>
+      </div>
+      <div class="results-actions">
+        <button id="belumDlBtn" class="print-btn" type="button">⬇️ Download Excel</button>
+      </div>
+    </div>
+    <div class="analysis">
+      <div class="filter-pair">
+        <div class="field filter-row"><label for="belumRuang">Ruang</label><select id="belumRuang"><option value="">Semua Ruang</option></select></div>
+      </div>
+      <label class="belum-check"><input type="checkbox" id="belumSkip"> <span>Abaikan kelas yang belum ada satu pun siswa mengirim untuk Kode Mapel tersebut (berguna bila satu kode mapel hanya dipakai kelas tertentu)</span></label>
+      <p class="hint" id="belumNote" style="margin:0 0 12px">Perbandingan: daftar peserta di sheet ABSENSI dibanding pengiriman jawaban per Kode Mapel. Mengikuti filter Mata Pelajaran &amp; Kode Mapel di atas.</p>
+      <div class="stat-cards" id="belumStats"></div>
+      <h3 class="sec-title">Rekap per Kode Mapel</h3>
+      <div class="table-scroll"><table><thead><tr><th>Kode Mapel</th><th>Mata Pelajaran</th><th>Peserta</th><th>Sudah</th><th>Belum</th><th>% Selesai</th></tr></thead><tbody id="belumRekapBody"></tbody></table></div>
+      <h3 class="sec-title">Daftar Siswa yang Belum Mengerjakan</h3>
+      <div class="table-scroll"><table><thead><tr><th>No</th><th>Nama</th><th>Kelas</th><th>Ruang</th><th>No Peserta</th><th>Kode Mapel</th><th>Mata Pelajaran</th></tr></thead><tbody id="belumBody"></tbody></table></div>
     </div>
   </div>
 
@@ -1123,6 +1161,7 @@
     if(!mp) ks.forEach(k=>{const g=groupBy(byK[k],r=>r.mataPelajaran); Object.keys(g).sort().forEach(m=>{const s=stat(g[m]); if(s) detail.push({label:k,mapel:m,s:s});});});
     const all=stat(rows);
     view={rows:rows,perK:perK,detail:detail,all:all,mp:mp,ks:ks};
+    renderBelum();
 
     const kTxt=ks.length<=3?ks.join(', '):ks.length+' kelas ('+ks[0]+'–'+ks[ks.length-1]+')';
     resultsWrap.style.display='block';
@@ -1197,7 +1236,7 @@
   document.getElementById('selNone').onclick=function(){setAll('input',false);};
 
   cariBtn.addEventListener('click', async function(){
-    clearMessage(); resultsWrap.style.display='none';
+    clearMessage(); resultsWrap.style.display='none'; belumWrap.style.display='none';
     const list=[...selected].sort(), failed=[]; let lastErr=''; ALL=[]; let idx=0, done=0, dupCount=0;
     setLoading(true);
     async function worker(){
@@ -1230,6 +1269,104 @@
     const kodes=[...new Set(ALL.map(r=>String(r.kodeMapel==null?'':r.kodeMapel).trim()).filter(Boolean))].sort();
     kodeFilter.innerHTML='<option value="">Semua Kode Mapel</option>'+kodes.map(x=>'<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>').join('');
     render();
+    loadBelum(list);
+  });
+
+  // ===== Kartu: Siswa Belum Mengerjakan =====
+  // Peserta = sheet ABSENSI; "sudah" = pengiriman di sheet kelas per Kode Mapel (via ?action=absensi)
+  const belumWrap=document.getElementById('belumWrap'), belumRuang=document.getElementById('belumRuang'),
+        belumSkip=document.getElementById('belumSkip'), belumNote=document.getElementById('belumNote');
+  let BEL={ok:false,peserta:[],done:new Set(),kodeMap:{},failed:[],view:null};
+
+  async function loadBelum(list){
+    const B=BEL={ok:false,peserta:[],done:new Set(),kodeMap:{},failed:[],view:null};
+    belumWrap.style.display='block'; renderBelum();
+    let idx=0;
+    async function w(){
+      while(idx<list.length){
+        const k=list[idx++];
+        try{
+          const u=new URL(API_URL); u.searchParams.set('action','absensi'); u.searchParams.set('kelas',k);
+          const res=await fetch(u.toString());
+          if(!res.ok) throw new Error('status '+res.status);
+          const j=await res.json();
+          if(j.status==='error') throw new Error(j.message||'error');
+          (j.absensi||[]).forEach(p=>B.peserta.push(Object.assign({},p,{_k:k})));
+          (j.detail||[]).forEach(d=>{
+            const kode=String(d.kodeMapel==null?'':d.kodeMapel).trim(), ku=kode.toUpperCase();
+            if(!ku) return;
+            B.done.add(String(d.noPeserta).trim()+'|'+ku);
+            if(!B.kodeMap[ku]) B.kodeMap[ku]={kode:kode,mapel:String(d.mapel||'').trim()};
+          });
+        }catch(e){ B.failed.push(k+' ('+e.message+')'); }
+      }
+    }
+    await Promise.all([w(),w(),w(),w()]);
+    if(B!==BEL) return;   // ada pencarian baru, hasil lama dibuang
+    const prev=belumRuang.value;
+    const rg=[...new Set(B.peserta.map(p=>p.ruang).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'id',{numeric:true}));
+    belumRuang.innerHTML='<option value="">Semua Ruang</option>'+rg.map(x=>'<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>').join('');
+    if(rg.indexOf(prev)>=0) belumRuang.value=prev;
+    B.ok=true; renderBelum();
+  }
+
+  function renderBelum(){
+    const B=BEL, st=document.getElementById('belumStats'), rb=document.getElementById('belumRekapBody'),
+          bb=document.getElementById('belumBody'), cnt=document.getElementById('belumCount');
+    if(!B.ok){
+      st.innerHTML=''; rb.innerHTML=''; cnt.textContent='';
+      bb.innerHTML='<tr><td colspan="7" class="empty-state">Memuat data absensi...</td></tr>'; B.view=null; return;
+    }
+    const mp=mapelFilter.value.trim().toUpperCase(), kd=kodeFilter.value.trim().toUpperCase(), rg=belumRuang.value, skip=belumSkip.checked;
+    const kodes=Object.keys(B.kodeMap).filter(k=>(!kd||k===kd)&&(!mp||B.kodeMap[k].mapel.toUpperCase()===mp)).sort();
+    const pes=B.peserta.filter(p=>!rg||p.ruang===rg);
+    const rekap=[], rows=[]; let sT=0,bT=0;
+    kodes.forEach(k=>{
+      const m=B.kodeMap[k];
+      let target=pes;
+      if(skip){
+        const kls=new Set(); pes.forEach(p=>{ if(B.done.has(String(p.noPeserta).trim()+'|'+k)) kls.add(p._k); });
+        target=pes.filter(p=>kls.has(p._k));
+      }
+      let s=0,b=0;
+      target.forEach(p=>{
+        if(B.done.has(String(p.noPeserta).trim()+'|'+k)) s++;
+        else{ b++; rows.push({kode:m.kode,mapel:m.mapel,nama:p.nama,kelas:p._k,ruang:p.ruang,no:p.noPeserta}); }
+      });
+      sT+=s; bT+=b; rekap.push({kode:m.kode,mapel:m.mapel,total:s+b,sudah:s,belum:b});
+    });
+    rows.sort((a,b)=>a.kode.localeCompare(b.kode)||a.kelas.localeCompare(b.kelas)||String(a.ruang).localeCompare(String(b.ruang),'id',{numeric:true})||String(a.nama).localeCompare(String(b.nama)));
+    B.view={rekap:rekap,rows:rows,ruang:rg};
+
+    const tot=sT+bT, pct=tot?Math.round(sT/tot*1000)/10:0;
+    cnt.textContent=B.peserta.length?(bT+' belum mengerjakan dari '+tot+' (siswa × kode mapel)'):'Tidak ada data peserta';
+    st.innerHTML=[['Peserta Terdaftar',pes.length,rg?'Ruang '+rg:'sheet ABSENSI'],['Sudah',sT,''],['Belum',bT,''],['% Selesai',fmt(pct)+'%','']]
+      .map(c=>'<div class="stat-card"><small>'+c[0]+'</small><b>'+c[1]+'</b><em>'+escapeHtml(c[2])+'</em></div>').join('');
+    rb.innerHTML=rekap.length?rekap.map(x=>'<tr><td><b>'+escapeHtml(x.kode)+'</b></td><td>'+escapeHtml(x.mapel)+'</td><td class="num">'+x.total+'</td><td class="num">'+x.sudah+
+      '</td><td class="num"><span class="nilai-badge '+(x.belum?'nilai-rendah':'nilai-tinggi')+'">'+x.belum+'</span></td><td class="num">'+(x.total?fmt(Math.round(x.sudah/x.total*1000)/10):0)+'%</td></tr>').join('')
+      :'<tr><td colspan="6" class="empty-state">Belum ada pengiriman untuk Kode Mapel pada filter ini.</td></tr>';
+    bb.innerHTML=rows.length?rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(r.nama)+'</td><td>'+escapeHtml(r.kelas)+'</td><td>'+escapeHtml(r.ruang)+'</td><td>'+escapeHtml(r.no)+
+      '</td><td>'+escapeHtml(r.kode)+'</td><td>'+escapeHtml(r.mapel)+'</td></tr>').join('')
+      :'<tr><td colspan="7" class="empty-state">'+(rekap.length?'<span class="belum-pill ok-pill">Semua peserta sudah mengerjakan</span>':'Tidak ada data untuk ditampilkan.')+'</td></tr>';
+    belumNote.textContent=(B.failed.length?'Sebagian kelas gagal dimuat: '+B.failed.join(', ')+'. ':'')+
+      'Perbandingan: daftar peserta sheet ABSENSI vs pengiriman jawaban per Kode Mapel. Mengikuti filter Mata Pelajaran & Kode Mapel di atas.';
+  }
+
+  belumRuang.addEventListener('change',renderBelum);
+  belumSkip.addEventListener('change',renderBelum);
+  document.getElementById('belumDlBtn').addEventListener('click',function(){
+    const v=BEL.view;
+    if(!v||!v.rows.length){ showMessage('Tidak ada siswa belum mengerjakan untuk didownload.','error'); return; }
+    if(typeof XLSX==='undefined'){ showMessage('Library Excel belum siap. Coba lagi sebentar lagi.','error'); return; }
+    const wb=XLSX.utils.book_new();
+    const a=XLSX.utils.aoa_to_sheet([['Kode Mapel','Mata Pelajaran','Peserta','Sudah','Belum','% Selesai']].concat(v.rekap.map(x=>[x.kode,x.mapel,x.total,x.sudah,x.belum,x.total?f2(x.sudah/x.total*100):0])));
+    a['!cols']=[12,26,10,10,10,10].map(w=>({wch:w}));
+    XLSX.utils.book_append_sheet(wb,a,'Rekap');
+    const d=XLSX.utils.aoa_to_sheet([['No','Nama','Kelas','Ruang','No Peserta','Kode Mapel','Mata Pelajaran']].concat(v.rows.map((r,i)=>[i+1,r.nama,r.kelas,r.ruang,r.no,r.kode,r.mapel])));
+    d['!cols']=[6,30,8,10,16,12,26].map(w=>({wch:w}));
+    XLSX.utils.book_append_sheet(wb,d,'Belum Mengerjakan');
+    try{ XLSX.writeFile(wb,'Belum_Mengerjakan'+(v.ruang?'_Ruang_'+v.ruang:'')+'.xlsx'); }
+    catch(err){ showMessage('Gagal membuat file Excel: '+err.message,'error'); }
   });
 
   // ===== Pengaturan Cetak (Data Sekolah + Titimangsa) =====
