@@ -969,8 +969,7 @@
       <div class="filter-pair">
         <div class="field filter-row"><label for="belumRuang">Ruang</label><select id="belumRuang"><option value="">Semua Ruang</option></select></div>
       </div>
-      <label class="belum-check"><input type="checkbox" id="belumSkip"> <span>Abaikan kelas yang belum ada satu pun siswa mengirim untuk Kode Mapel tersebut (berguna bila satu kode mapel hanya dipakai kelas tertentu)</span></label>
-      <p class="hint" id="belumNote" style="margin:0 0 12px">Perbandingan: daftar peserta di sheet ABSENSI dibanding pengiriman jawaban per Kode Mapel. Mengikuti filter Mata Pelajaran &amp; Kode Mapel di atas.</p>
+      <p class="hint" id="belumNote" style="margin:0 0 12px">Siswa dianggap sudah bila ada kiriman di sheet SEMUA yang cocok dengan filter Mata Pelajaran &amp; Kode Mapel di atas.</p>
       <div class="stat-cards" id="belumStats"></div>
       <h3 class="sec-title">Rekap per Kode Mapel</h3>
       <div class="table-scroll"><table><thead><tr><th>Kode Mapel</th><th>Mata Pelajaran</th><th>Peserta</th><th>Sudah</th><th>Belum</th><th>% Selesai</th></tr></thead><tbody id="belumRekapBody"></tbody></table></div>
@@ -1273,38 +1272,37 @@
   });
 
   // ===== Kartu: Siswa Belum Mengerjakan =====
-  // Peserta = sheet ABSENSI; "sudah" = pengiriman di sheet kelas per Kode Mapel (via ?action=absensi)
+  // Logika (diadopsi dari "Pantau Pengerjaan Siswa"):
+  //  - peserta   = sheet ABSENSI, dibatasi kelas yang dicentang + filter Ruang
+  //  - pengiriman = sheet SEMUA, dikelompokkan per No Peserta (byP)
+  //  - SUDAH bila siswa punya minimal satu catatan pengiriman yang cocok dengan filter
+  //    Kode Mapel / Mata Pelajaran (tanpa filter mapel: sudah mengirim mapel apa pun)
+  //  - BELUM bila tidak ada catatan yang cocok
   const belumWrap=document.getElementById('belumWrap'), belumRuang=document.getElementById('belumRuang'),
-        belumSkip=document.getElementById('belumSkip'), belumNote=document.getElementById('belumNote');
-  let BEL={ok:false,peserta:[],done:new Set(),kodeMap:{},failed:[],view:null};
+        belumNote=document.getElementById('belumNote');
+  let BEL={ok:false,peserta:[],byP:{},kodeMap:{},failed:[],view:null};
+  const nk=v=>String(v==null?'':v).replace(/\s+/g,'').toUpperCase();   // normalisasi No Peserta / Kode Mapel / Kelas
+  const natCmp=(a,b)=>String(a).localeCompare(String(b),'id',{numeric:true});
 
   async function loadBelum(list){
-    const B=BEL={ok:false,peserta:[],done:new Set(),kodeMap:{},failed:[],view:null};
+    const B=BEL={ok:false,peserta:[],byP:{},kodeMap:{},failed:[],view:null};
+    const kelasSet=new Set(list.map(nk));
     belumWrap.style.display='block'; renderBelum();
-    let idx=0;
-    async function w(){
-      while(idx<list.length){
-        const k=list[idx++];
-        try{
-          const u=new URL(API_URL); u.searchParams.set('action','absensi'); u.searchParams.set('kelas',k);
-          const res=await fetch(u.toString());
-          if(!res.ok) throw new Error('status '+res.status);
-          const j=await res.json();
-          if(j.status==='error') throw new Error(j.message||'error');
-          (j.absensi||[]).forEach(p=>B.peserta.push(Object.assign({},p,{_k:k})));
-          (j.detail||[]).forEach(d=>{
-            const kode=String(d.kodeMapel==null?'':d.kodeMapel).trim(), ku=kode.toUpperCase();
-            if(!ku) return;
-            B.done.add(String(d.noPeserta).trim()+'|'+ku);
-            if(!B.kodeMap[ku]) B.kodeMap[ku]={kode:kode,mapel:String(d.mapel||'').trim()};
-          });
-        }catch(e){ B.failed.push(k+' ('+e.message+')'); }
-      }
-    }
-    await Promise.all([w(),w(),w(),w()]);
+    try{
+      const res=await fetch(API_URL+'?action=absensi');
+      if(!res.ok) throw new Error('status '+res.status);
+      const j=await res.json();
+      if(j.status!=='success') throw new Error(j.message||'Respons tidak valid');
+      (j.absensi||[]).forEach(p=>{ if(kelasSet.has(nk(p.kelas))) B.peserta.push(p); });
+      (j.detail||[]).forEach(d=>{
+        const key=nk(d.noPeserta); (B.byP[key]=B.byP[key]||[]).push(d);
+        const ku=nk(d.kodeMapel);
+        if(ku&&!B.kodeMap[ku]) B.kodeMap[ku]={kode:String(d.kodeMapel).trim(),mapel:String(d.mapel||'').trim()};
+      });
+    }catch(e){ B.failed.push(e.message); }
     if(B!==BEL) return;   // ada pencarian baru, hasil lama dibuang
     const prev=belumRuang.value;
-    const rg=[...new Set(B.peserta.map(p=>p.ruang).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'id',{numeric:true}));
+    const rg=[...new Set(B.peserta.map(p=>p.ruang).filter(Boolean))].sort(natCmp);
     belumRuang.innerHTML='<option value="">Semua Ruang</option>'+rg.map(x=>'<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>').join('');
     if(rg.indexOf(prev)>=0) belumRuang.value=prev;
     B.ok=true; renderBelum();
@@ -1317,43 +1315,50 @@
       st.innerHTML=''; rb.innerHTML=''; cnt.textContent='';
       bb.innerHTML='<tr><td colspan="7" class="empty-state">Memuat data absensi...</td></tr>'; B.view=null; return;
     }
-    const mp=mapelFilter.value.trim().toUpperCase(), kd=kodeFilter.value.trim().toUpperCase(), rg=belumRuang.value, skip=belumSkip.checked;
-    const kodes=Object.keys(B.kodeMap).filter(k=>(!kd||k===kd)&&(!mp||B.kodeMap[k].mapel.toUpperCase()===mp)).sort();
-    const pes=B.peserta.filter(p=>!rg||p.ruang===rg);
-    const rekap=[], rows=[]; let sT=0,bT=0;
-    kodes.forEach(k=>{
-      const m=B.kodeMap[k];
-      let target=pes;
-      if(skip){
-        const kls=new Set(); pes.forEach(p=>{ if(B.done.has(String(p.noPeserta).trim()+'|'+k)) kls.add(p._k); });
-        target=pes.filter(p=>kls.has(p._k));
-      }
-      let s=0,b=0;
-      target.forEach(p=>{
-        if(B.done.has(String(p.noPeserta).trim()+'|'+k)) s++;
-        else{ b++; rows.push({kode:m.kode,mapel:m.mapel,nama:p.nama,kelas:p._k,ruang:p.ruang,no:p.noPeserta}); }
-      });
-      sT+=s; bT+=b; rekap.push({kode:m.kode,mapel:m.mapel,total:s+b,sudah:s,belum:b});
+    const mpRaw=mapelFilter.value.trim(), mp=mpRaw.toUpperCase(), kd=nk(kodeFilter.value), rg=belumRuang.value;
+
+    // nama kode mapel: dari SEMUA + data kelas (ALL), agar kode yang dipilih tetap dikenali walau belum ada kiriman
+    const km=Object.assign({},B.kodeMap);
+    ALL.forEach(r=>{ const ku=nk(r.kodeMapel); if(ku&&!km[ku]) km[ku]={kode:String(r.kodeMapel).trim(),mapel:String(r.mataPelajaran||'').trim()}; });
+
+    // catatan pengiriman siswa yang cocok dengan filter Kode Mapel / Mata Pelajaran
+    const cocok=d=>(!kd||nk(d.kodeMapel)===kd)&&(!mp||String(d.mapel||'').trim().toUpperCase()===mp);
+    const recsOf=p=>B.byP[nk(p.noPeserta)]||[];
+
+    const pes=B.peserta.filter(p=>!rg||p.ruang===rg)
+      .sort((a,b)=>natCmp(a.ruang,b.ruang)||natCmp(a.kelas,b.kelas)||String(a.nama).localeCompare(String(b.nama),'id'));
+
+    const kodeTxt=kd?(km[kd]?km[kd].kode:kodeFilter.value.trim()):'-';
+    const mapelTxt=kd?(km[kd]?km[kd].mapel:''):(mpRaw||'Semua mapel');
+    const rows=[]; let sT=0,bT=0;
+    pes.forEach(p=>{
+      if(recsOf(p).some(cocok)) sT++;
+      else{ bT++; rows.push({kode:kodeTxt,mapel:mapelTxt,nama:p.nama,kelas:p.kelas,ruang:p.ruang,no:p.noPeserta}); }
     });
-    rows.sort((a,b)=>a.kode.localeCompare(b.kode)||a.kelas.localeCompare(b.kelas)||String(a.ruang).localeCompare(String(b.ruang),'id',{numeric:true})||String(a.nama).localeCompare(String(b.nama)));
+
+    // rekap per kode mapel (siswa dihitung sudah bila punya kiriman untuk kode tersebut)
+    const kodes=Object.keys(km).filter(k=>(!kd||k===kd)&&(!mp||km[k].mapel.toUpperCase()===mp)).sort();
+    const rekap=kodes.map(k=>{
+      const s=pes.filter(p=>recsOf(p).some(d=>nk(d.kodeMapel)===k)).length;
+      return {kode:km[k].kode,mapel:km[k].mapel,total:pes.length,sudah:s,belum:pes.length-s};
+    });
     B.view={rekap:rekap,rows:rows,ruang:rg};
 
-    const tot=sT+bT, pct=tot?Math.round(sT/tot*1000)/10:0;
-    cnt.textContent=B.peserta.length?(bT+' belum mengerjakan dari '+tot+' (siswa × kode mapel)'):'Tidak ada data peserta';
+    const pct=pes.length?Math.round(sT/pes.length*1000)/10:0;
+    cnt.textContent=B.peserta.length?(bT+' belum mengerjakan dari '+pes.length+' siswa'):'Tidak ada data peserta';
     st.innerHTML=[['Peserta Terdaftar',pes.length,rg?'Ruang '+rg:'sheet ABSENSI'],['Sudah',sT,''],['Belum',bT,''],['% Selesai',fmt(pct)+'%','']]
       .map(c=>'<div class="stat-card"><small>'+c[0]+'</small><b>'+c[1]+'</b><em>'+escapeHtml(c[2])+'</em></div>').join('');
     rb.innerHTML=rekap.length?rekap.map(x=>'<tr><td><b>'+escapeHtml(x.kode)+'</b></td><td>'+escapeHtml(x.mapel)+'</td><td class="num">'+x.total+'</td><td class="num">'+x.sudah+
       '</td><td class="num"><span class="nilai-badge '+(x.belum?'nilai-rendah':'nilai-tinggi')+'">'+x.belum+'</span></td><td class="num">'+(x.total?fmt(Math.round(x.sudah/x.total*1000)/10):0)+'%</td></tr>').join('')
-      :'<tr><td colspan="6" class="empty-state">Belum ada pengiriman untuk Kode Mapel pada filter ini.</td></tr>';
+      :'<tr><td colspan="6" class="empty-state">Tidak ada Kode Mapel pada filter ini.</td></tr>';
     bb.innerHTML=rows.length?rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(r.nama)+'</td><td>'+escapeHtml(r.kelas)+'</td><td>'+escapeHtml(r.ruang)+'</td><td>'+escapeHtml(r.no)+
       '</td><td>'+escapeHtml(r.kode)+'</td><td>'+escapeHtml(r.mapel)+'</td></tr>').join('')
-      :'<tr><td colspan="7" class="empty-state">'+(rekap.length?'<span class="belum-pill ok-pill">Semua peserta sudah mengerjakan</span>':'Tidak ada data untuk ditampilkan.')+'</td></tr>';
-    belumNote.textContent=(B.failed.length?'Sebagian kelas gagal dimuat: '+B.failed.join(', ')+'. ':'')+
-      'Perbandingan: daftar peserta sheet ABSENSI vs pengiriman jawaban per Kode Mapel. Mengikuti filter Mata Pelajaran & Kode Mapel di atas.';
+      :'<tr><td colspan="7" class="empty-state">'+(pes.length?'<span class="belum-pill ok-pill">Semua peserta sudah mengerjakan</span>':'Tidak ada data untuk ditampilkan.')+'</td></tr>';
+    belumNote.textContent=(B.failed.length?'Gagal memuat data absensi: '+B.failed.join(', ')+'. ':'')+
+      'Siswa dianggap sudah bila ada kiriman di sheet SEMUA yang cocok dengan filter Mata Pelajaran / Kode Mapel di atas (tanpa filter: sudah mengirim mapel apa pun).';
   }
 
   belumRuang.addEventListener('change',renderBelum);
-  belumSkip.addEventListener('change',renderBelum);
   document.getElementById('belumDlBtn').addEventListener('click',function(){
     const v=BEL.view;
     if(!v||!v.rows.length){ showMessage('Tidak ada siswa belum mengerjakan untuk didownload.','error'); return; }
