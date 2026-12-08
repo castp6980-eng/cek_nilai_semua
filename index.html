@@ -1204,7 +1204,14 @@
   }
   document.getElementById('dlChartsBtn').addEventListener('click',downloadAllCharts);
   window.addEventListener('beforeprint',function(){charts.forEach(c=>{c.img.src=c.chart.canvas.toDataURL('image/png');});});
-  mapelFilter.addEventListener('change',render);
+  // Kode Mapel difilter mengikuti Mata Pelajaran yang dipilih
+  function updateKodeOptions(){
+    const mp=mapelFilter.value, prev=kodeFilter.value;
+    const kodes=[...new Set(ALL.filter(r=>!mp||r.mataPelajaran===mp).map(r=>String(r.kodeMapel==null?'':r.kodeMapel).trim()).filter(Boolean))].sort();
+    kodeFilter.innerHTML='<option value="">'+(mp?'Semua Kode Mapel ('+escapeHtml(mp)+')':'Semua Kode Mapel')+'</option>'+kodes.map(x=>'<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>').join('');
+    kodeFilter.value=kodes.includes(prev)?prev:'';
+  }
+  mapelFilter.addEventListener('change',function(){ updateKodeOptions(); render(); });
   kodeFilter.addEventListener('change',render);
 
   function escapeHtml(str){
@@ -1265,8 +1272,7 @@
     if(dupCount && !failed.length) showMessage(dupCount+' data ganda (Kode Mapel sama) dilewati, yang dipakai data paling awal.','info');
     const m=[...new Set(ALL.map(r=>r.mataPelajaran))].sort();
     mapelFilter.innerHTML='<option value="">Semua Mata Pelajaran (gabungan)</option>'+m.map(x=>'<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>').join('');
-    const kodes=[...new Set(ALL.map(r=>String(r.kodeMapel==null?'':r.kodeMapel).trim()).filter(Boolean))].sort();
-    kodeFilter.innerHTML='<option value="">Semua Kode Mapel</option>'+kodes.map(x=>'<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>').join('');
+    updateKodeOptions();
     render();
     loadBelum(list);
   });
